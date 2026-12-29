@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="jade">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProjectTea — Neuro-Botanical Nootropic Tea Agent, Palate Lab &amp; Gongfu Timer</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070d0b;
+      --surface: #0e1814;
+      --surface-2: #14241e;
+      --border: rgba(52, 211, 153, 0.22);
+      --accent: #34d399;
+      --accent-2: #fbbf24;
+      --text: #ecfdf5;
+      --muted: #94a3b8;
+    }
+    html[data-theme="amber"] {
+      --bg: #110b06;
+      --surface: #1c130a;
+      --surface-2: #291c10;
+      --border: rgba(245, 158, 11, 0.26);
+      --accent: #f59e0b;
+      --accent-2: #34d399;
+      --text: #fffbeb;
+      --muted: #b5a392;
+    }
+    html[data-theme="violet"] {
+      --bg: #090714;
+      --surface: #130f26;
+      --surface-2: #1d1738;
+      --border: rgba(168, 85, 247, 0.28);
+      --accent: #c084fc;
+      --accent-2: #38bdf8;
+      --text: #f5f3ff;
+      --muted: #a19bb8;
+    }
+    html[data-theme="porcelain"] {
+      --bg: #f4f1ea;
+      --surface: #ffffff;
+      --surface-2: #eae4d7;
+      --border: rgba(21, 128, 61, 0.20);
+      --accent: #15803d;
+      --accent-2: #b45309;
+      --text: #1c1917;
+      --muted: #57534e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .font-hermetic { font-family: 'Cinzel', Georgia, serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .tea-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: border-color 0.18s ease, transform 0.16s ease;
+    }
+    .tea-card:hover { border-color: var(--accent); }
+    .tea-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+    .tea-btn:hover { border-color: var(--accent); }
+    .tea-btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06100b;
+      font-weight: 800;
+      border: none;
+    }
+    .tea-btn-primary:hover { filter: brightness(1.08); }
+    .nav-pill.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06100b;
+      font-weight: 800;
+      border-color: transparent;
+    }
+    .timer-ring {
+      transition: stroke-dashoffset 0.35s linear;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 border-b backdrop-blur-md px-3 sm:px-5 py-2.5" style="background:color-mix(in srgb, var(--surface) 92%, transparent); border-color:var(--border);">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center text-lg font-bold shadow" style="background:linear-gradient(135deg, var(--accent), var(--accent-2)); color:#05100a;">🍵</div>
+        <div>
+          <div class="font-hermetic font-extrabold text-base sm:text-lg tracking-wide leading-tight">ProjectTea <span class="text-xs mono font-semibold opacity-80" style="color:var(--accent);">NEURO-BOTANICAL AGENT</span></div>
+          <div class="text-[11px] mono hidden sm:block" style="color:var(--muted);">Nootropic Pharmacology • Complex Palate Lab • Gongfu Resteep • Grow &amp; Forage • Hermetica</div>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 overflow-x-auto py-0.5" aria-label="Main Tabs">
+        <button data-tab="brew" class="nav-pill active tea-btn px-2.5 py-1.5 rounded-lg text-xs cursor-pointer shrink-0">⏱️ Brew &amp; Resteep</button>
+        <button data-tab="neuro" class="nav-pill tea-btn px-2.5 py-1.5 rounded-lg text-xs cursor-pointer shrink-0">🧠 Neuro Agent</button>
+        <button data-tab="palate" class="nav-pill tea-btn px-2.5 py-1.5 rounded-lg text-xs cursor-pointer shrink-0">👅 Palate Lab</button>
+        <button data-tab="forage" class="nav-pill tea-btn px-2.5 py-1.5 rounded-lg text-xs cursor-pointer shrink-0">🌿 Grow &amp; Forage</button>
+        <button data-tab="hermetic" class="nav-pill tea-btn px-2.5 py-1.5 rounded-lg text-xs cursor-pointer shrink-0">☤ Hermetica</button>
+      </nav>
+
+      <div class="flex items-center gap-1.5">
+        <button id="btnAudioToggle" class="tea-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer" title="Toggle Tibetan Singing Bowl Chime">🔔 Chime: ON</button>
+        <select id="themeSelect" class="tea-btn px-2 py-1.5 rounded-lg text-xs font-semibold cursor-pointer" aria-label="Theme">
+          <option value="jade">Jade Obsidian</option>
+          <option value="amber">Amber Oolong</option>
+          <option value="violet">Hermetic Violet</option>
+          <option value="porcelain">Ivory Porcelain</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERMETIC BANNER -->
+  <div class="border-b px-4 py-2" style="background:var(--surface-2); border-color:var(--border);">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="text-sm shrink-0" style="color:var(--accent-2);">☤</span>
+        <p id="topHermeticQuote" class="text-xs italic truncate sm:whitespace-normal" style="color:var(--text);"></p>
+      </div>
+      <button id="btnNextQuote" class="tea-btn px-2.5 py-1 rounded-md text-[11px] font-semibold shrink-0 cursor-pointer">Next Maxim ↻</button>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 space-y-5">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: GONGFU BREW, RESTEEP PROGRESSION & LIVE TIMER                -->
+    <!-- =================================================================== -->
+    <section id="tab-brew" class="tab-pane grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Left: Cultivar Selector & Water Chemistry -->
+      <div class="lg:col-span-5 space-y-4">
+        <div class="tea-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-hermetic font-bold text-sm uppercase tracking-wider" style="color:var(--accent);">1. Select Cultivar / Nootropic Tea</h2>
+            <span id="unitToggle" class="tea-btn px-2 py-0.5 rounded text-[11px] mono cursor-pointer">°C / °F</span>
+          </div>
+          <div id="cultivarList" class="grid grid-cols-1 gap-2"></div>
+        </div>
+
+        <div class="tea-card rounded-2xl p-4 space-y-2.5">
+          <h3 class="font-hermetic font-bold text-xs uppercase tracking-wider" style="color:var(--accent-2);">Vessel &amp; Extraction Controls</h3>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <label class="block">
+              <span style="color:var(--muted);">Brew Style</span>
+              <select id="brewStyleSelect" class="tea-btn w-full mt-1 px-2 py-1.5 rounded-lg text-xs">
+                <option value="gongfu">Gongfu Cha (High Leaf, 8+ Resteeps)</option>
+                <option value="western">Western Vessel (Long Steep, 3 Resteeps)</option>
+              </select>
+            </label>
+            <label class="block">
+              <span style="color:var(--muted);">Vessel Volume (mL)</span>
+              <input id="vesselVolInput" type="number" min="60" max="600" step="10" value="120" class="tea-btn w-full mt-1 px-2 py-1.5 rounded-lg text-xs mono" />
+            </label>
+          </div>
+          <div id="waterChemBox" class="rounded-xl p-3 text-xs space-y-1 border" style="background:var(--bg); border-color:var(--border);"></div>
+        </div>
+      </div>
+
+      <!-- Right: Live Circular Steep Timer & Multi-Infusion Resteep Curve -->
+      <div class="lg:col-span-7 space-y-4">
+        <div class="tea-card rounded-2xl p-5 flex flex-col md:flex-row items-center gap-6">
+          <!-- SVG Countdown Ring -->
+          <div class="relative w-48 h-48 shrink-0 flex items-center justify-center">
+            <svg class="w-48 h-48" viewBox="0 0 180 180">
+              <circle cx="90" cy="90" r="78" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="10" />
+              <circle id="timerProgressCircle" class="timer-ring" cx="90" cy="90" r="78" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="490.09" stroke-dashoffset="0" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span id="timerInfusionBadge" class="text-[11px] mono font-bold uppercase px-2 py-0.5 rounded-full" style="background:var(--surface-2); color:var(--accent-2);">Infusion #1</span>
+              <div id="timerDisplay" class="text-4xl font-extrabold mono mt-1 tracking-tight">00:45</div>
+              <div id="timerStatusText" class="text-[11px] mt-0.5" style="color:var(--muted);">Ready to steep</div>
+            </div>
+          </div>
+
+          <!-- Controls & Live Extraction Telemetry -->
+          <div class="flex-1 w-full space-y-3">
+            <div>
+              <h2 id="activeTeaTitle" class="font-hermetic font-extrabold text-xl"></h2>
+              <p id="activeTeaNeuroTag" class="text-xs mt-0.5" style="color:var(--accent);"></p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="rounded-xl p-2 border" style="background:var(--bg); border-color:var(--border);">
+                <div class="text-[10px] mono uppercase" style="color:var(--muted);">Water Temp</div>
+                <div id="specTemp" class="text-sm font-bold mono" style="color:var(--accent-2);">--</div>
+              </div>
+              <div class="rounded-xl p-2 border" style="background:var(--bg); border-color:var(--border);">
+                <div class="text-[10px] mono uppercase" style="color:var(--muted);">Leaf Dose</div>
+                <div id="specDose" class="text-sm font-bold mono" style="color:var(--accent);">--</div>
+              </div>
+              <div class="rounded-xl p-2 border" style="background:var(--bg); border-color:var(--border);">
+                <div class="text-[10px] mono uppercase" style="color:var(--muted);">Rinse</div>
+                <div id="specRinse" class="text-sm font-bold mono">--</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button id="btnTimerStart" class="tea-btn-primary px-4 py-2 rounded-xl text-xs cursor-pointer">▶ Start Steep</button>
+              <button id="btnTimerReset" class="tea-btn px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer">↺ Reset</button>
+              <button id="btnPrevInfusion" class="tea-btn px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer">◀ Prev</button>
+              <button id="btnNextInfusion" class="tea-btn px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer">Next Resteep ▶</button>
+              <button id="btnAdd10s" class="tea-btn px-2.5 py-2 rounded-xl text-xs mono cursor-pointer">+10s</button>
+            </div>
+
+            <div id="infusionChemistryNote" class="text-xs rounded-xl p-3 border leading-relaxed" style="background:var(--bg); border-color:var(--border); color:var(--muted);"></div>
+          </div>
+        </div>
+
+        <!-- Multi-Infusion Resteep Schedule & Extraction Curve -->
+        <div class="tea-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-hermetic font-bold text-sm uppercase tracking-wider" style="color:var(--accent);">Multi-Infusion Resteep Schedule &amp; Compound Release</h3>
+            <span class="text-[11px] mono" style="color:var(--muted);">Click any infusion to load timer</span>
+          </div>
+          <div id="resteepGrid" class="grid grid-cols-4 sm:grid-cols-8 gap-1.5"></div>
+          <div class="relative h-52 w-full">
+            <canvas id="extractionChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: NEUROLOGIST-LEVEL NOOTROPIC TEA AGENT                        -->
+    <!-- =================================================================== -->
+    <section id="tab-neuro" class="tab-pane hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Interactive Neuro-Protocol Synthesizer -->
+        <div class="lg:col-span-5 tea-card rounded-2xl p-4 space-y-3">
+          <h2 class="font-hermetic font-bold text-base" style="color:var(--accent);">🧠 Neuro-Pharmacology Protocol Agent</h2>
+          <p class="text-xs" style="color:var(--muted);">Select your target cognitive state and sensitivity profile to synthesize a receptor-targeted tea &amp; botanical stack.</p>
+
+          <div class="space-y-2.5 text-xs">
+            <label class="block">
+              <span class="font-semibold">Target Neuro-Cognitive State</span>
+              <select id="neuroGoalSelect" class="tea-btn w-full mt-1 px-2.5 py-2 rounded-xl text-xs font-semibold">
+                <option value="alpha_flow">Alpha-Wave Deep Focus (8–12 Hz Calm Alertness)</option>
+                <option value="cholinergic">Cholinergic Memory &amp; Synaptic Plasticity</option>
+                <option value="gaba_calm">Parasympathetic GABA Reset (Low-Caffeine Stress Relief)</option>
+                <option value="creative">Divergent Creative Synthesis &amp; Dopamine Tone</option>
+                <option value="neuro_repair">Evening Neuro-Repair (Zero-Caffeine BDNF / NGF)</option>
+              </select>
+            </label>
+
+            <label class="block">
+              <span class="font-semibold">Caffeine Sensitivity</span>
+              <select id="caffeineSensSelect" class="tea-btn w-full mt-1 px-2.5 py-2 rounded-xl text-xs font-semibold">
+                <option value="moderate">Moderate (Optimal 2:1 L-Theanine to Caffeine)</option>
+                <option value="high">High Sensitivity (Low-Caffeine / Shade or GABA)</option>
+                <option value="tolerant">High Tolerance (Aged Sheng / Matcha Stack)</option>
+              </select>
+            </label>
+
+            <button id="btnSynthesizeProtocol" class="tea-btn-primary w-full py-2.5 rounded-xl text-xs cursor-pointer">⚡ Synthesize Neuro-Tea Protocol</button>
+          </div>
+
+          <div class="rounded-xl p-3 border text-[11px] leading-relaxed" style="background:var(--bg); border-color:var(--border); color:var(--muted);">
+            <strong style="color:var(--accent-2);">Clinical Grounding Note:</strong> Receptor pathways (A1/A2A antagonism, NMDA/AMPA modulation, AChE inhibition, NGF/BDNF signaling) reflect published neuro-pharmacology literature for educational culinary exploration, not medical diagnosis or treatment. Consult a clinician if combining potent botanicals with prescription medications.
+          </div>
+        </div>
+
+        <!-- Synthesized Agent Output -->
+        <div class="lg:col-span-7 tea-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3" style="border-color:var(--border);">
+            <div>
+              <div class="text-[11px] mono uppercase" style="color:var(--accent-2);">Active Neuro-Tea Formulation</div>
+              <h3 id="protoTitle" class="font-hermetic font-extrabold text-xl"></h3>
+            </div>
+            <button id="btnLoadProtoToTimer" class="tea-btn-primary px-3 py-1.5 rounded-xl text-xs cursor-pointer">⏱️ Load into Brew Timer</button>
+          </div>
+
+          <div id="protoReceptorBadges" class="flex flex-wrap gap-1.5"></div>
+          <p id="protoMechanism" class="text-xs sm:text-sm leading-relaxed"></p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-xl p-3 border space-y-1.5" style="background:var(--bg); border-color:var(--border);">
+              <div class="text-[11px] mono font-bold uppercase" style="color:var(--accent);">Botanical Synergy Stack</div>
+              <ul id="protoStackList" class="text-xs space-y-1 list-disc pl-4"></ul>
+            </div>
+            <div class="rounded-xl p-3 border space-y-1.5" style="background:var(--bg); border-color:var(--border);">
+              <div class="text-[11px] mono font-bold uppercase" style="color:var(--accent-2);">Pharmacokinetics &amp; Timing</div>
+              <ul id="protoTimingList" class="text-xs space-y-1 list-disc pl-4"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bioactive Reference Matrix -->
+      <div class="tea-card rounded-2xl p-4">
+        <h3 class="font-hermetic font-bold text-sm uppercase tracking-wider mb-3" style="color:var(--accent);">Key Neuro-Active Tea &amp; Botanical Compounds</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs" id="compoundMatrix"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: COMPLEX PALATE DEVELOPMENT LAB                               -->
+    <!-- =================================================================== -->
+    <section id="tab-palate" class="tab-pane hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-6 tea-card rounded-2xl p-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-hermetic font-bold text-base" style="color:var(--accent);">👅 Neuro-Gastronomy Sensory Calibration</h2>
+          <button id="btnSaveTasting" class="tea-btn-primary px-3 py-1.5 rounded-lg text-xs cursor-pointer">Save Tasting Note</button>
+        </div>
+
+        <input id="tastingTeaName" type="text" placeholder="Tea &amp; Infusion # (e.g., Gyokuro Steep #2 @ 60°C)..." class="tea-btn w-full px-3 py-2 rounded-xl text-xs" />
+
+        <div id="palateSliders" class="space-y-2.5"></div>
+
+        <textarea id="tastingNotesInput" rows="2" placeholder="Retronasal aroma, liquor viscosity, hui gan (returning sweetness), cooling finish..." class="tea-btn w-full px-3 py-2 rounded-xl text-xs"></textarea>
+
+        <div class="relative h-64 w-full">
+          <canvas id="palateRadarChart"></canvas>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 space-y-4">
+        <div class="tea-card rounded-2xl p-4 space-y-2.5">
+          <h3 class="font-hermetic font-bold text-sm uppercase tracking-wider" style="color:var(--accent-2);">Cortical Palate Training Drills (Orbitofrontal Plasticity)</h3>
+          <div id="palateDrills" class="space-y-2 text-xs"></div>
+        </div>
+
+        <div class="tea-card rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-hermetic font-bold text-sm uppercase tracking-wider" style="color:var(--accent);">Saved Tasting Journal</h3>
+            <button id="btnClearJournal" class="tea-btn px-2 py-0.5 rounded text-[11px] cursor-pointer">Clear</button>
+          </div>
+          <div id="tastingJournalList" class="space-y-2 max-h-56 overflow-y-auto pr-1 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: GROW & FORAGE BOTANICAL COMPENDIUM                           -->
+    <!-- =================================================================== -->
+    <section id="tab-forage" class="tab-pane hidden space-y-4">
+      <div class="rounded-2xl p-3.5 border text-xs flex items-start gap-2.5" style="background:rgba(245,158,11,0.12); border-color:rgba(245,158,11,0.45);">
+        <span class="text-base">⚠️</span>
+        <div><strong>Golden Rule of Foraging:</strong> Never ingest any wild plant or mushroom without <strong>100% positive multi-trait botanical identification</strong>. Avoid roadsides, sprayed lawns, and toxic look-alikes (e.g., always verify Eastern White Pine's 5-needle clusters vs. toxic Yew's flat single needles).</div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex gap-1.5">
+          <button data-forage-cat="all" class="forage-filter tea-btn-primary px-3 py-1.5 rounded-lg text-xs cursor-pointer">All (10)</button>
+          <button data-forage-cat="grow" class="forage-filter tea-btn px-3 py-1.5 rounded-lg text-xs cursor-pointer">🌱 Cultivate &amp; Process</button>
+          <button data-forage-cat="forage" class="forage-filter tea-btn px-3 py-1.5 rounded-lg text-xs cursor-pointer">🌲 Wild Forage</button>
+          <button data-forage-cat="fungi" class="forage-filter tea-btn px-3 py-1.5 rounded-lg text-xs cursor-pointer">🍄 Functional Fungi</button>
+        </div>
+        <input id="forageSearch" type="text" placeholder="Search plant, soil pH, season, or compound..." class="tea-btn px-3 py-1.5 rounded-lg text-xs w-full sm:w-64" />
+      </div>
+
+      <div id="forageGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: HERMETIC PHILOSOPHY & CONTEMPLATION DECK                     -->
+    <!-- =================================================================== -->
+    <section id="tab-hermetic" class="tab-pane hidden space-y-4">
+      <div class="tea-card rounded-2xl p-6 text-center space-y-4">
+        <div class="text-xs mono uppercase tracking-widest" style="color:var(--accent-2);">☤ Corpus Hermeticum • Emerald Tablet • The Kybalion ☤</div>
+        <blockquote id="featuredHermeticQuote" class="font-hermetic text-lg sm:text-2xl font-bold max-w-3xl mx-auto leading-relaxed"></blockquote>
+        <div id="featuredHermeticSource" class="text-xs mono" style="color:var(--accent);"></div>
+        <p id="featuredHermeticTeaLink" class="text-xs max-w-2xl mx-auto" style="color:var(--muted);"></p>
+        <div class="pt-1">
+          <button id="btnDrawHermetic" class="tea-btn-primary px-5 py-2.5 rounded-xl text-xs cursor-pointer">☤ Draw Another Hermetic Maxim</button>
+        </div>
+      </div>
+
+      <div id="hermeticCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    </section>
+  </main>
+
+  <footer class="border-t px-4 py-2.5 text-[11px] mono text-center" style="border-color:var(--border); color:var(--muted);">
+    ProjectTea • Forefront Hawk × Gemini Aargon Neuro-Botanical Ecosystem • Synced on hawk_creator_ecosystem_v1
+  </footer>
+
+  <script>
+  (function() {
+    // =========================================================================
+    // DATA: CULTIVARS, NEURO-PROTOCOLS, COMPOUNDS, GROW/FORAGE & HERMETICA
+    // =========================================================================
+    const CULTIVARS = [
+      {
+        id: 'gyokuro',
+        name: 'Gyokuro (Shade-Grown Imperial Sencha)',
+        origin: 'Uji, Kyoto, Japan',
+        neuroTag: 'High L-Theanine (25–35mg/cup) • 8–12 Hz Alpha-Wave Synergy',
+        tempC: 58,
+        gongfuDoseG: 6,
+        westernDoseG: 3.5,
+        rinse: 'No Rinse (Preserve Amino Acids)',
+        waterChem: 'Ultra-soft spring water (TDS 25–50 ppm, pH 6.8). Low temperature suppresses bitter catechins while selectively extracting sweet L-theanine & umami.',
+        gongfuSteps: [75, 25, 45, 70, 105, 150, 195, 240],
+        westernSteps: [120, 90, 150],
+        infusionNotes: [
+          'Steep 1: Syrupy marine umami broth—peak L-theanine & chlorophyll extraction.',
+          'Steep 2: Leaves are now unfurled; flash steep captures bright sweet pea & kelp aroma.',
+          'Steep 3–4: Gentle rise in EGCG catechins balances sweetness with brisk clarity.',
+          'Steep 5+: Raise water to 70°C to unlock lingering vegetal minerals; edible leaves afterward with ponzu!'
+        ],
+        curve: { theanine: [95, 80, 60, 42, 28, 18, 12, 8], caffeine: [55, 75, 82, 68, 52, 38, 25, 15], catechins: [25, 38, 55, 72, 80, 74, 62, 48] }
+      },
+      {
+        id: 'gaba_oolong',
+        name: 'Alishan GABA Ruby Oolong',
+        origin: 'Chiayi County, Taiwan (1,200m)',
+        neuroTag: '150–300mg GABA / 100g leaf • Parasympathetic Calm + Focus',
+        tempC: 90,
+        gongfuDoseG: 6.5,
+        westernDoseG: 4,
+        rinse: '5s Flash Rinse (Awaken Rolled Pearls)',
+        waterChem: 'Medium-soft mineral water (TDS 60–90 ppm, pH 7.0). Nitrogen-fermented anaerobic processing converts glutamic acid into bio-available GABA.',
+        gongfuSteps: [45, 35, 45, 60, 80, 110, 145, 190],
+        westernSteps: [180, 210, 270],
+        infusionNotes: [
+          'Steep 1: Rolled pearls unfurl—baked apple, honeyed plum, and velvety mouthfeel.',
+          'Steep 2–3: Peak GABA & aromatic linalool/geraniol release; deep calm clarity.',
+          'Steep 4–6: Roasted caramel and warm cinnamon bark sweetness (Hui Gan).',
+          'Steep 7–8: Clean mineral spring finish; ideal for evening contemplation.'
+        ],
+        curve: { theanine: [70, 88, 76, 58, 42, 30, 20, 14], caffeine: [40, 62, 68, 56, 44, 32, 22, 14], catechins: [35, 50, 64, 70, 66, 58, 48, 38] }
+      },
+      {
+        id: 'rock_oolong',
+        name: 'Wuyi Da Hong Pao (Charcoal-Roasted Yancha)',
+        origin: 'Wuyi Mountains, Fujian, China',
+        neuroTag: 'Yan Yun (Rock Rhyme) • Theobromine + Sustained Focus',
+        tempC: 98,
+        gongfuDoseG: 7,
+        westernDoseG: 4,
+        rinse: '4s Boiling Rinse (Preheat Gaiwan)',
+        waterChem: 'Mineral-rich spring water (TDS 80–120 ppm, pH 7.2) amplifies volcanic rocky minerality and orchid aromatics.',
+        gongfuSteps: [15, 20, 25, 35, 50, 75, 110, 150],
+        westernSteps: [180, 240, 300],
+        infusionNotes: [
+          'Steep 1–2: Toasted dark cocoa, charred peach skin, and high-pitched orchid lift.',
+          'Steep 3–4: Signature "Yan Yun" (rock bone)—mineral throat resonance & sustained alertness.',
+          'Steep 5–6: Roast softens into sweet apricot nectar and silky broth.',
+          'Steep 7–8: Long-steeped sweet bamboo water; astonishingly resilient leaf.'
+        ],
+        curve: { theanine: [65, 78, 72, 60, 48, 36, 26, 18], caffeine: [68, 84, 88, 74, 60, 46, 34, 24], catechins: [50, 68, 80, 84, 76, 66, 56, 44] }
+      },
+      {
+        id: 'sheng_puerh',
+        name: 'Aged 2012 Yunnan Raw Sheng Pu-erh',
+        origin: 'Yiwu / Menghai, Yunnan, China',
+        neuroTag: 'Cha Qi (Tea Energy) • Microbially Transformed Polyphenols',
+        tempC: 96,
+        gongfuDoseG: 7.5,
+        westernDoseG: 4.5,
+        rinse: '6s Rinse (Loosen Compressed Cake)',
+        waterChem: 'Balanced spring water (TDS 70–110 ppm). Decades of slow enzymatic aging smooth raw bitterness into camphor, dried jujube, and deep somatic calm.',
+        gongfuSteps: [12, 15, 20, 30, 45, 65, 95, 135],
+        westernSteps: [150, 210, 270],
+        infusionNotes: [
+          'Steep 1–2: Camphor wood, wildflower honey, and warming Cha Qi across the shoulders.',
+          'Steep 3–5: Peak Huigan (returning sweetness) & thick salivary coat (Sheng Jin).',
+          'Steep 6–8: Soft woody petrichor and contemplative stillness—easily lasts 12+ infusions.'
+        ],
+        curve: { theanine: [60, 74, 78, 68, 56, 44, 34, 26], caffeine: [75, 92, 95, 85, 72, 58, 46, 36], catechins: [62, 78, 88, 90, 82, 74, 64, 54] }
+      },
+      {
+        id: 'silver_needle',
+        name: 'Fuding Bai Hao Yin Zhen (Silver Needle White)',
+        origin: 'Fuding, Fujian, China',
+        neuroTag: 'High EGCG + Gentle L-Theanine • Neuroprotective & Antioxidant',
+        tempC: 82,
+        gongfuDoseG: 5,
+        westernDoseG: 3.5,
+        rinse: 'No Rinse (Preserve Silvery Trichomes)',
+        waterChem: 'Soft, low-alkalinity water (TDS 35–65 ppm). Minimally processed buds retain maximal catechins and delicate sweet hay/melon esters.',
+        gongfuSteps: [45, 55, 70, 90, 120, 150, 190, 240],
+        westernSteps: [210, 270, 330],
+        infusionNotes: [
+          'Steep 1: Gossamer white melon, cucumber blossom, and velvety downy mouthfeel.',
+          'Steep 2–4: Golden honeydew sweetness deepens as trichomes hydrate fully.',
+          'Steep 5+: Raise temp to 90°C for crisp chamomile & warm hay finish.'
+        ],
+        curve: { theanine: [82, 86, 74, 60, 48, 36, 26, 18], caffeine: [45, 60, 66, 58, 48, 38, 28, 20], catechins: [40, 58, 72, 80, 76, 68, 58, 48] }
+      },
+      {
+        id: 'foraged_tisane',
+        name: 'Foraged White Pine, Tulsi & Lion\'s Mane Elixir',
+        origin: 'Temperate Woodland & Home Apothecary',
+        neuroTag: 'Zero Caffeine • NGF Support + Vitamin C + Adaptogenic Calm',
+        tempC: 88,
+        gongfuDoseG: 6,
+        westernDoseG: 5,
+        rinse: 'Quick Cold Rinse (Wild Needles)',
+        waterChem: 'Filtered water (85–90°C—never boil pine needles to preserve volatile alpha-pinene & Vitamin C). Dual-extracted Lion\'s Mane powder stirs in post-steep.',
+        gongfuSteps: [120, 150, 210, 270, 300, 360, 420, 480],
+        westernSteps: [300, 420, 540],
+        infusionNotes: [
+          'Steep 1: Bright citrus-resin alpha-pinene & clove-like eugenol from Holy Basil.',
+          'Steep 2–3: Earthy umami depth from Lion\'s Mane; zero jitters, clear evening cognition.',
+          'Steep 4+: Gentle woodland herbal infusion ideal before sleep.'
+        ],
+        curve: { theanine: [15, 18, 16, 14, 12, 10, 8, 6], caffeine: [0, 0, 0, 0, 0, 0, 0, 0], catechins: [45, 62, 70, 64, 54, 44, 34, 24] }
+      }
+    ];
+
+    const PROTOCOLS = {
+      alpha_flow: {
+        title: 'Alpha-Wave Flow State (8–12 Hz Synchronicity)',
+        cultivarId: 'gyokuro',
+        badges: ['L-Theanine 45mg', 'Caffeine 25mg', 'A1/A2A Antagonism', 'GABA-A Modulation', 'Alpha Band Boost'],
+        mechanism: 'Shade-grown Gyokuro maximizes L-theanine synthesis by shielding leaves from UV conversion into bitter catechins. Crossing the blood-brain barrier within 30 minutes, L-theanine antagonizes excitatory glutamate receptors while amplifying 8–12 Hz occipital-parietal alpha rhythms—eliminating caffeine vasoconstriction and jitter.',
+        stack: [
+          'Base: 6g Uji Gyokuro (58°C Gongfu infusions 1–3)',
+          'Synergist: 1 sprig fresh Rosemary (1,8-cineole supports acetylcholine)',
+          'Optional: 1/4 tsp Ceremonial Matcha whisked on Steep 2'
+        ],
+        timing: [
+          'Onset: 20–35 min post-infusion; peak focus window 2.5–4 hours',
+          'Best window: 60–90 min after waking (after natural cortisol peak)',
+          'Resteep rhythm: 1 infusion every 25 minutes to maintain steady plasma L-theanine'
+        ]
+      },
+      cholinergic: {
+        title: 'Cholinergic Memory & Synaptic Plasticity',
+        cultivarId: 'rock_oolong',
+        badges: ['AChE Inhibition', 'NGF / BDNF', 'Rosmarinic Acid', 'Theobromine', 'Hippocampal Support'],
+        mechanism: 'Combines Wuyi Rock Oolong\'s sustained theobromine-caffeine curve with cholinergic botanicals (Rosemary & Lemon Balm rosmarinic acid + Lion\'s Mane hericenones/erinacines) to support acetylcholine availability and neurotrophic signaling during deep study or skill acquisition.',
+        stack: [
+          'Base: 7g Wuyi Da Hong Pao (98°C flash infusions)',
+          'Fungi: 500mg dual-extracted Lion\'s Mane (Hericium erinaceus)',
+          'Herb: 2 crushed fresh Lemon Balm leaves + pinch of Sage'
+        ],
+        timing: [
+          'Take 30 min prior to intensive reading, coding, or memory encoding',
+          'Pair Steep 3–4 with active recall or spaced repetition',
+          'Avoid within 8 hours of sleep if caffeine-sensitive'
+        ]
+      },
+      gaba_calm: {
+        title: 'Parasympathetic GABA Reset & Cortisol Downshift',
+        cultivarId: 'gaba_oolong',
+        badges: ['Anaerobic GABA', 'HPA-Axis Buffer', 'Tulsi Adaptogen', 'Low Caffeine', 'Heart-Rate Variability'],
+        mechanism: 'Taiwanese GABA Oolong undergoes nitrogen-rich anaerobic oxidation so leaf glutamate decarboxylase converts glutamic acid directly into GABA. Paired with Holy Basil (Tulsi) ursolic acid and eugenol, it gently downshifts sympathetic hyper-arousal while preserving crisp executive clarity.',
+        stack: [
+          'Base: 6.5g Alishan GABA Ruby Oolong (90°C, 5s rinse)',
+          'Adaptogen: 1g organic Krishna or Rama Tulsi leaf',
+          'Aromatic: 1 dried Osmanthus flower pinch for retronasal lift'
+        ],
+        timing: [
+          'Ideal for afternoon stress resets (14:00–17:00) without evening insomnia',
+          'Discard rinse + first 10s wash if seeking ultra-low caffeine',
+          'Practice 4-7-8 breathwork while inhaling lid aromatics between steeps'
+        ]
+      },
+      creative: {
+        title: 'Divergent Creative Synthesis & Cha Qi',
+        cultivarId: 'sheng_puerh',
+        badges: ['Cha Qi Somatic Tone', 'Dopamine D2 Tone', 'Microbial Polyphenols', 'Hui Gan Sensory'],
+        mechanism: 'Aged Yunnan Raw Sheng Pu-erh delivers a rich spectrum of methylated catechins, theobromine, and microbially transformed polyphenols. The gradual 8-infusion sensory evolution engages the orbitofrontal cortex and default-mode/executive network switching for sustained creative synthesis.',
+        stack: [
+          'Base: 7.5g Aged 2012 Sheng Pu-erh (96°C Gongfu)',
+          'Botanical: 2 dried Goji berries or 1 slice dried Mandarin peel (Chenpi)',
+          'Ritual: Drink slowly from a small 50mL porcelain cup to savor temperature drift'
+        ],
+        timing: [
+          'Always eat a light meal beforehand (raw Sheng stimulates gastric motility)',
+          'Track shifting flavor notes from Steep 1 (camphor) to Steep 6 (honeyed mineral)',
+          'Hydrate with equal parts plain spring water alongside long sessions'
+        ]
+      },
+      neuro_repair: {
+        title: 'Evening Neuro-Repair & Sleep Architecture',
+        cultivarId: 'foraged_tisane',
+        badges: ['0mg Caffeine', 'Alpha-Pinene', 'Apigenin (Chamomile)', 'NGF Support', 'Glymphatic Rest'],
+        mechanism: 'Zero-caffeine woodland & apothecary infusion combining Eastern White Pine alpha-pinene, Chamomile apigenin (benzodiazepine-site GABA-A ligand), Lemon Balm, and Lion\'s Mane to promote slow-wave sleep consolidation and overnight neuro-restoration.',
+        stack: [
+          'Base: 1 tbsp chopped Eastern White Pine needles (88°C, never boiled)',
+          'Calm: 1 tsp whole German Chamomile blossoms + Lemon Balm',
+          'Nootropic: 500mg Lion\'s Mane or Reishi dual-extract'
+        ],
+        timing: [
+          'Steep 60–90 minutes before sleep in dim warm lighting',
+          'Cover vessel during steeping so volatile terpenes condense back into liquor',
+          'Zero caffeine—safe for late-night contemplative journaling'
+        ]
+      }
+    };
+
+    const COMPOUNDS = [
+      { name: 'L-Theanine', role: 'Amino Acid', target: 'NMDA / AMPA / Alpha 8–12 Hz', desc: 'Boosts calm alpha brainwaves, buffers caffeine jitter, and drives sweet savory umami in shade-grown teas.' },
+      { name: 'Caffeine + Theobromine', role: 'Methylxanthines', target: 'Adenosine A1 / A2A', desc: 'Blocks fatigue signaling; theobromine adds smoother, longer-lasting vasodilation and mood lift.' },
+      { name: 'EGCG & Catechins', role: 'Polyphenols', target: 'BDNF / Nrf2 Antioxidant', desc: 'Extracts faster at >85°C; contributes crisp astringency and long-term neurovascular protection.' },
+      { name: 'Anaerobic GABA', role: 'Inhibitory Neurotransmitter', target: 'GABA-A / Autonomic Tone', desc: 'Concentrated in nitrogen-fermented oolongs (>150mg/100g); promotes parasympathetic poise.' },
+      { name: 'Hericenones & Erinacines', role: 'Fungal Terpenoids', target: 'NGF (Nerve Growth Factor)', desc: 'Found in Lion\'s Mane mushroom; researched for neurogenesis and myelin support.' },
+      { name: 'Linalool & Alpha-Pinene', role: 'Volatile Terpenes', target: 'Olfactory Bulb → Limbic System', desc: 'Captured via retronasal exhaling; modulates alertness, memory retention, and emotional calm.' }
+    ];
+
+    const PALATE_AXES = [
+      { id: 'umami', label: 'Umami / Amino Broth', val: 7 },
+      { id: 'astringency', label: 'Astringency / Tannin Grip', val: 4 },
+      { id: 'floral', label: 'Retronasal Florals / Terpenes', val: 8 },
+      { id: 'mineral', label: 'Mineral / Rock Resonance', val: 6 },
+      { id: 'huigan', label: 'Hui Gan (Returning Sweetness)', val: 8 }
+    ];
+
+    const PALATE_DRILLS = [
+      { title: '1. Retronasal Exhale Mapping', desc: 'Take a small slurp to aerate liquor across the soft palate, swallow, then exhale slowly through your nose. 80% of complex tea flavor (orchid, pine, apricot, wet slate) is decoded via retronasal olfaction.' },
+      { title: '2. Thermal Drift Tasting (70°C → 40°C)', desc: 'Pour two cups from the same steep. Sip Cup A hot and Cup B after 3 minutes. Cooler liquor unlocks subtle sweetness and viscosity masked by high thermal nociception.' },
+      { title: '3. Lid & Empty Cup Aroma (Wen Xiang)', desc: 'Smell the warm gaiwan lid immediately after pouring, then smell the empty porcelain cup 20 seconds later to isolate heavy base notes (honey, cedar, roasted grain).' },
+      { title: '4. Cross-Steep Memory Calibration', desc: 'Compare Steep #1 vs. Steep #4 in your journal below—train your orbitofrontal cortex to notice when amino acids fade and mineral/wood tannins take lead.' }
+    ];
+
+    const FORAGE_ITEMS = [
+      {
+        name: 'Camellia sinensis (True Tea Plant)',
+        cat: 'grow', badge: 'Cultivate',
+        zone: 'USDA Zones 7–9 (or indoor acidic pot)',
+        soil: 'Acidic sandy loam, pH 4.5–5.5, excellent drainage, dappled shade',
+        harvest: 'Pluck tender "two leaves and a bud" in spring flush. Shade plants 2–3 weeks pre-harvest to spike L-theanine.',
+        process: 'Green: Pan-fire/steam immediately to halt oxidation. Oolong: Bruise edges, oxidize 20–70%, then roast. Black: Full oxidation + dry.'
+      },
+      {
+        name: 'Holy Basil / Tulsi (Ocimum tenuiflorum)',
+        cat: 'grow', badge: 'Cultivate',
+        zone: 'Zones 10–11 perennial / Easy annual anywhere',
+        soil: 'Rich, well-drained loam, full sun, pinch flower spikes to bush out',
+        harvest: 'Harvest upper stems on dry sunny mornings before peak heat for maximum volatile eugenol.',
+        process: 'Air-dry in shaded bundles or brew fresh at 90°C for 4–5 minutes.'
+      },
+      {
+        name: 'Lemon Balm (Melissa officinalis)',
+        cat: 'grow', badge: 'Cultivate',
+        zone: 'Zones 4–9 (vigorous perennial—grow in pots!)',
+        soil: 'Moist, well-drained soil, partial shade to full sun',
+        harvest: 'Cut leaves before flowering for highest rosmarinic acid & bright citronellal aroma.',
+        process: 'Best steeped fresh (dried loses volatile lemon terpenes quickly); steep covered at 88°C.'
+      },
+      {
+        name: 'Eastern White Pine (Pinus strobus)',
+        cat: 'forage', badge: 'Wild Forage',
+        zone: 'Eastern North America (NJ / Northeast woodlands)',
+        soil: 'ID Check: Soft blue-green needles in bundles of EXACTLY 5 (W-H-I-T-E = 5 letters).',
+        harvest: 'Snip small amounts of bright young needles year-round from healthy lower branches.',
+        process: 'Chop finely, steep at 85–88°C (never boil) for Vitamin C & crisp alpha-pinene. AVOID toxic Yew & Ponderosa Pine.'
+      },
+      {
+        name: 'Black / Sweet Birch (Betula lenta)',
+        cat: 'forage', badge: 'Wild Forage',
+        zone: 'Eastern US Appalachian & NJ forests',
+        soil: 'ID Check: Dark cherry-like bark; scratch a young twig—unmistakable wintergreen scent!',
+        harvest: 'Collect pencil-thin fallen twigs or prune sparingly in late autumn/winter.',
+        process: 'Simmer gently 10 min (methyl salicylate aromatic tea). Avoid if allergic to aspirin/salicylates.'
+      },
+      {
+        name: 'Stinging Nettle (Urtica dioica)',
+        cat: 'forage', badge: 'Wild Forage',
+        zone: 'Temperate moist woods & stream banks',
+        soil: 'ID Check: Opposite serrated leaves with fine stinging hairs (wear gloves!).',
+        harvest: 'Snip top 4 tender leaves in early spring before flowering.',
+        process: 'Hot water (>85°C) or thorough drying completely neutralizes stinging formic acid; rich in chlorophyll & trace minerals.'
+      },
+      {
+        name: 'Wild Violet (Viola sororia)',
+        cat: 'forage', badge: 'Wild Forage',
+        zone: 'Shaded lawns & woodland edges',
+        soil: 'ID Check: Heart-shaped leaves, 5-petal purple/white blossoms.',
+        harvest: 'Pick clean, unsprayed blossoms and tender leaves in spring.',
+        process: 'Steep at 85°C for a sapphire-blue infusion that turns bright violet with a drop of lemon!'
+      },
+      {
+        name: 'Lion\'s Mane (Hericium erinaceus)',
+        cat: 'fungi', badge: 'Grow / Forage',
+        zone: 'Hardwood logs (Oak/Beech) or indoor fruiting blocks',
+        soil: 'ID Check: Cascading white icicle-like spines—zero gills, no toxic look-alikes.',
+        harvest: 'Harvest when spines reach 0.5–1 inch before yellowing.',
+        process: 'Dual extraction (hot water decoction + alcohol tincture) or long 20-min simmer unlocks both beta-glucans & hericenones.'
+      },
+      {
+        name: 'Chaga (Inonotus obliquus)',
+        cat: 'fungi', badge: 'Wild Forage',
+        zone: 'Living Birch trees in northern boreal/temperate forests',
+        soil: 'ID Check: Charcoal-black cracked crust with warm rusty-orange cork interior.',
+        harvest: 'Sustainably harvest <25% from live birch in cold winter months.',
+        process: 'Simmer chunks at 80–90°C for 45–60 min; chunks can be dried and re-simmered 4–5 times.'
+      },
+      {
+        name: 'Rosemary (Salvia rosmarinus)',
+        cat: 'grow', badge: 'Cultivate',
+        zone: 'Zones 8–10 (overwinter indoors in cool sunny window)',
+        soil: 'Sandy, gritty, slightly alkaline soil; let dry between waterings',
+        harvest: 'Snip 2-inch tender tips year-round for 1,8-cineole & carnosic acid.',
+        process: 'Bruise needles lightly and steep 4 min at 92°C alongside green or oolong tea.'
+      }
+    ];
+
+    const HERMETIC_QUOTES = [
+      {
+        quote: 'As above, so below; as within, so without; as the universe, so the soul.',
+        source: 'The Emerald Tablet (Tabula Smaragdina) — Principle of Correspondence',
+        teaLink: 'Just as soil pH, altitude, and shade shape the leaf, water temperature and mindful attention shape the liquor and the mind that receives it.'
+      },
+      {
+        quote: 'The All is Mind; the Universe is Mental.',
+        source: 'The Kybalion — First Hermetic Principle of Mentalism',
+        teaLink: 'Palate complexity begins in cortical attention: name the aroma, notice the viscosity, and your sensory map expands.'
+      },
+      {
+        quote: 'Nothing rests; everything moves; everything vibrates.',
+        source: 'The Kybalion — Third Hermetic Principle of Vibration',
+        teaLink: 'From the thermal convection of 85°C water to the 8–12 Hz alpha rhythms stirred by L-theanine, every steep is living resonance.'
+      },
+      {
+        quote: 'Everything flows, out and in; everything has its tides; the pendulum-swing manifests in everything.',
+        source: 'The Kybalion — Fifth Hermetic Principle of Rhythm',
+        teaLink: 'Honor the rhythm of Gongfu resteeping: bright amino sweetness in the first wave, deep mineral structure in the middle, quiet clarity at the close.'
+      },
+      {
+        quote: 'If you do not make yourself equal to God, you cannot apprehend God; for like is known by like.',
+        source: 'Corpus Hermeticum, Book XI (Mind unto Hermes)',
+        teaLink: 'Still the hurry of the room to perceive stillness in the cup; subtle aromatics only reveal themselves to an unhurried observer.'
+      },
+      {
+        quote: 'Separate the earth from the fire, the subtle from the gross, gently and with great ingenuity.',
+        source: 'The Emerald Tablet of Hermes Trismegistus',
+        teaLink: 'The exact alchemical art of tea brewing: extracting subtle volatile terpenes and amino acids gently without scorching out gross bitterness.'
+      },
+      {
+        quote: 'The lips of wisdom are closed, except to the ears of Understanding.',
+        source: 'The Kybalion — Chapter I',
+        teaLink: 'Every leaf holds eight conversations; each resteep answers only the questions asked by water, heat, and time.'
+      }
+    ];
+
+    // =========================================================================
+    // STATE & AUDIO (TIBETAN SINGING BOWL SYNTH)
+    // =========================================================================
+    const state = {
+      activeTab: 'brew',
+      cultivarId: 'gyokuro',
+      brewStyle: 'gongfu',
+      vesselMl: 120,
+      infusionIdx: 0,
+      useFahrenheit: false,
+      timerSec: 75,
+      timerTotalSec: 75,
+      timerRunning: false,
+      timerHandle: null,
+      chimeEnabled: true,
+      quoteIdx: 0,
+      forageCat: 'all',
+      forageQuery: '',
+      palateVals: PALATE_AXES.map(a => a.val),
+      journal: []
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem('projecttea_journal_v1') || '[]');
+      if (Array.isArray(saved)) state.journal = saved;
+    } catch (e) {}
+
+    let ecosystemBus = null;
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        ecosystemBus = new BroadcastChannel('hawk_creator_ecosystem_v1');
+      }
+    } catch (e) {}
+
+    function emitBus(type, detail) {
+      if (!ecosystemBus) return;
+      try { ecosystemBus.postMessage({ type, source: 'ProjectTea', detail, ts: Date.now() }); } catch (e) {}
+    }
+
+    let audioCtx = null;
+    function playSingingBowlChime() {
+      if (!state.chimeEnabled) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        [256, 512, 768.8, 1280].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.14 / (i + 1), now + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + 2.8 - i * 0.4);
+          osc.connect(g).connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 2.9);
+        });
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // CHARTS
+    // =========================================================================
+    let extractionChart = null;
+    let palateRadarChart = null;
+
+    function initCharts() {
+      const ctx1 = document.getElementById('extractionChart').getContext('2d');
+      extractionChart = new Chart(ctx1, {
+        type: 'line',
+        data: {
+          labels: ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'],
+          datasets: [
+            { label: 'L-Theanine (Umami/Alpha)', data: [], borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.12)', tension: 0.35, fill: true },
+            { label: 'Caffeine / Alertness', data: [], borderColor: '#fbbf24', tension: 0.35 },
+            { label: 'EGCG / Catechins', data: [], borderColor: '#38bdf8', tension: 0.35 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#94a3b8', font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } },
+            y: { min: 0, max: 100, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } }
+          }
+        }
+      });
+
+      const ctx2 = document.getElementById('palateRadarChart').getContext('2d');
+      palateRadarChart = new Chart(ctx2, {
+        type: 'radar',
+        data: {
+          labels: PALATE_AXES.map(a => a.label.split(' / ')[0]),
+          datasets: [{
+            label: 'Current Infusion Sensory Map',
+            data: state.palateVals,
+            borderColor: '#34d399',
+            backgroundColor: 'rgba(52,211,153,0.22)',
+            pointBackgroundColor: '#fbbf24'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#94a3b8', font: { size: 11 } } } },
+          scales: {
+            r: {
+              min: 0, max: 10,
+              ticks: { stepSize: 2, display: false },
+              grid: { color: 'rgba(148,163,184,0.2)' },
+              angleLines: { color: 'rgba(148,163,184,0.2)' },
+              pointLabels: { color: '#cbd5e1', font: { size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // RENDERERS
+    // =========================================================================
+    function getActiveCultivar() {
+      return CULTIVARS.find(c => c.id === state.cultivarId) || CULTIVARS[0];
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function formatTemp(c) {
+      return state.useFahrenheit ? `${Math.round(c * 9 / 5 + 32)}°F` : `${c}°C`;
+    }
+
+    function renderCultivarList() {
+      const wrap = document.getElementById('cultivarList');
+      wrap.innerHTML = '';
+      CULTIVARS.forEach(c => {
+        const active = c.id === state.cultivarId;
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left p-2.5 rounded-xl border cursor-pointer transition-all';
+        btn.style.background = active ? 'var(--surface-2)' : 'var(--bg)';
+        btn.style.borderColor = active ? 'var(--accent)' : 'var(--border)';
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-xs">${c.name}</span>
+            <span class="text-[11px] mono shrink-0" style="color:var(--accent-2);">${formatTemp(c.tempC)}</span>
+          </div>
+          <div class="text-[11px] mt-0.5 truncate" style="color:var(--muted);">${c.neuroTag}</div>
+        `;
+        btn.addEventListener('click', () => {
+          state.cultivarId = c.id;
+          state.infusionIdx = 0;
+          stopTimer();
+          syncTimerToInfusion();
+          renderBrewView();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function syncTimerToInfusion() {
+      const c = getActiveCultivar();
+      const steps = state.brewStyle === 'gongfu' ? c.gongfuSteps : c.westernSteps;
+      if (state.infusionIdx >= steps.length) state.infusionIdx = 0;
+      state.timerTotalSec = steps[state.infusionIdx];
+      state.timerSec = state.timerTotalSec;
+    }
+
+    function updateTimerUI() {
+      document.getElementById('timerDisplay').textContent = formatTime(state.timerSec);
+      document.getElementById('timerInfusionBadge').textContent = `Infusion #${state.infusionIdx + 1}`;
+      const circ = 490.09;
+      const ratio = state.timerTotalSec > 0 ? (state.timerSec / state.timerTotalSec) : 0;
+      document.getElementById('timerProgressCircle').style.strokeDashoffset = String(circ * (1 - ratio));
+      document.getElementById('btnTimerStart').textContent = state.timerRunning ? '⏸ Pause' : '▶ Start Steep';
+    }
+
+    function stopTimer() {
+      state.timerRunning = false;
+      if (state.timerHandle) { clearInterval(state.timerHandle); state.timerHandle = null; }
+      updateTimerUI();
+    }
+
+    function renderBrewView() {
+      const c = getActiveCultivar();
+      const steps = state.brewStyle === 'gongfu' ? c.gongfuSteps : c.westernSteps;
+      renderCultivarList();
+
+      document.getElementById('activeTeaTitle').textContent = c.name;
+      document.getElementById('activeTeaNeuroTag').textContent = `${c.origin} • ${c.neuroTag}`;
+      document.getElementById('specTemp').textContent = formatTemp(c.tempC);
+      const scale = state.vesselMl / 120;
+      const dose = ((state.brewStyle === 'gongfu' ? c.gongfuDoseG : c.westernDoseG) * scale).toFixed(1);
+      document.getElementById('specDose').textContent = `${dose}g / ${state.vesselMl}mL`;
+      document.getElementById('specRinse').textContent = c.rinse.split(' ')[0] === 'No' ? 'None' : c.rinse.split(' ')[0];
+      document.getElementById('waterChemBox').innerHTML = `<div><strong style="color:var(--accent);">Water Chemistry:</strong> ${c.waterChem}</div><div><strong style="color:var(--accent-2);">Rinse Protocol:</strong> ${c.rinse}</div>`;
+
+      const noteIdx = Math.min(c.infusionNotes.length - 1, Math.floor(state.infusionIdx / 2));
+      document.getElementById('infusionChemistryNote').innerHTML = `<strong style="color:var(--accent);">Infusion #${state.infusionIdx + 1} Extraction Focus:</strong> ${c.infusionNotes[noteIdx]}`;
+
+      const rg = document.getElementById('resteepGrid');
+      rg.innerHTML = '';
+      steps.forEach((sec, idx) => {
+        const b = document.createElement('button');
+        const active = idx === state.infusionIdx;
+        b.className = 'p-2 rounded-lg border text-center cursor-pointer mono text-xs';
+        b.style.background = active ? 'var(--surface-2)' : 'var(--bg)';
+        b.style.borderColor = active ? 'var(--accent)' : 'var(--border)';
+        b.innerHTML = `<div class="text-[10px]" style="color:var(--muted);">#${idx + 1}</div><div class="font-bold">${sec}s</div>`;
+        b.addEventListener('click', () => {
+          state.infusionIdx = idx;
+          stopTimer();
+          syncTimerToInfusion();
+          renderBrewView();
+        });
+        rg.appendChild(b);
+      });
+
+      if (extractionChart) {
+        extractionChart.data.datasets[0].data = c.curve.theanine;
+        extractionChart.data.datasets[1].data = c.curve.caffeine;
+        extractionChart.data.datasets[2].data = c.curve.catechins;
+        extractionChart.update();
+      }
+      updateTimerUI();
+    }
+
+    function renderProtocol() {
+      const goal = document.getElementById('neuroGoalSelect').value;
+      const sens = document.getElementById('caffeineSensSelect').value;
+      const p = PROTOCOLS[goal] || PROTOCOLS.alpha_flow;
+      document.getElementById('protoTitle').textContent = p.title;
+      document.getElementById('protoReceptorBadges').innerHTML = p.badges.map(b =>
+        `<span class="px-2 py-0.5 rounded-full text-[11px] mono border" style="background:var(--surface-2); border-color:var(--border); color:var(--accent);">${b}</span>`
+      ).join('');
+      const sensNote = sens === 'high'
+        ? ' [Adjusted for High Caffeine Sensitivity: use a 15s initial rinse or cooler 60°C water to lower caffeine extraction by ~35%.]'
+        : (sens === 'tolerant' ? ' [Adjusted for High Tolerance: extend Steep 1 by +15s or add +1.5g leaf for stronger methylxanthine lift.]' : '');
+      document.getElementById('protoMechanism').textContent = p.mechanism + sensNote;
+      document.getElementById('protoStackList').innerHTML = p.stack.map(s => `<li>${s}</li>`).join('');
+      document.getElementById('protoTimingList').innerHTML = p.timing.map(t => `<li>${t}</li>`).join('');
+      emitBus('PROJECTTEA_PROTOCOL_SYNC', { goal, title: p.title });
+    }
+
+    function renderCompounds() {
+      document.getElementById('compoundMatrix').innerHTML = COMPOUNDS.map(c => `
+        <div class="rounded-xl p-3 border space-y-1" style="background:var(--bg); border-color:var(--border);">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold">${c.name}</span>
+            <span class="text-[10px] mono px-1.5 py-0.5 rounded" style="background:var(--surface-2); color:var(--accent-2);">${c.role}</span>
+          </div>
+          <div class="text-[11px] mono" style="color:var(--accent);">${c.target}</div>
+          <p style="color:var(--muted);">${c.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderPalateLab() {
+      const wrap = document.getElementById('palateSliders');
+      wrap.innerHTML = '';
+      PALATE_AXES.forEach((axis, idx) => {
+        const row = document.createElement('div');
+        row.className = 'space-y-1 text-xs';
+        row.innerHTML = `
+          <div class="flex justify-between">
+            <span>${axis.label}</span>
+            <span id="palateVal_${idx}" class="mono font-bold" style="color:var(--accent);">${state.palateVals[idx]} / 10</span>
+          </div>
+          <input type="range" min="0" max="10" step="1" value="${state.palateVals[idx]}" class="w-full accent-emerald-400 cursor-pointer" />
+        `;
+        row.querySelector('input').addEventListener('input', (e) => {
+          state.palateVals[idx] = Number(e.target.value);
+          document.getElementById(`palateVal_${idx}`).textContent = `${state.palateVals[idx]} / 10`;
+          if (palateRadarChart) {
+            palateRadarChart.data.datasets[0].data = [...state.palateVals];
+            palateRadarChart.update();
+          }
+        });
+        wrap.appendChild(row);
+      });
+
+      document.getElementById('palateDrills').innerHTML = PALATE_DRILLS.map(d => `
+        <div class="rounded-xl p-2.5 border" style="background:var(--bg); border-color:var(--border);">
+          <div class="font-bold" style="color:var(--accent);">${d.title}</div>
+          <p class="mt-0.5" style="color:var(--muted);">${d.desc}</p>
+        </div>
+      `).join('');
+
+      renderJournal();
+    }
+
+    function renderJournal() {
+      const list = document.getElementById('tastingJournalList');
+      if (!state.journal.length) {
+        list.innerHTML = `<div class="p-3 rounded-xl border text-center" style="background:var(--bg); border-color:var(--border); color:var(--muted);">No saved tastings yet. Calibrate the sliders on the left and save your first infusion note.</div>`;
+        return;
+      }
+      list.innerHTML = state.journal.map(item => `
+        <div class="p-2.5 rounded-xl border space-y-1" style="background:var(--bg); border-color:var(--border);">
+          <div class="flex justify-between items-center">
+            <span class="font-bold">${item.name}</span>
+            <span class="text-[10px] mono" style="color:var(--muted);">${item.date}</span>
+          </div>
+          <div class="text-[11px] mono" style="color:var(--accent);">Umami ${item.vals[0]} • Tannin ${item.vals[1]} • Floral ${item.vals[2]} • Mineral ${item.vals[3]} • HuiGan ${item.vals[4]}</div>
+          ${item.notes ? `<p style="color:var(--muted);">${item.notes}</p>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderForageGrid() {
+      const q = state.forageQuery.toLowerCase();
+      const filtered = FORAGE_ITEMS.filter(item => {
+        const catOk = state.forageCat === 'all' || item.cat === state.forageCat;
+        const text = `${item.name} ${item.zone} ${item.soil} ${item.harvest} ${item.process}`.toLowerCase();
+        return catOk && (!q || text.includes(q));
+      });
+      document.getElementById('forageGrid').innerHTML = filtered.map(item => `
+        <div class="tea-card rounded-2xl p-4 space-y-2 text-xs">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="font-bold text-sm">${item.name}</h3>
+            <span class="px-2 py-0.5 rounded-full text-[10px] mono shrink-0" style="background:var(--surface-2); color:var(--accent-2);">${item.badge}</span>
+          </div>
+          <div><strong style="color:var(--accent);">Region / Zone:</strong> ${item.zone}</div>
+          <div><strong style="color:var(--accent);">Soil / ID:</strong> ${item.soil}</div>
+          <div><strong style="color:var(--accent-2);">Harvest:</strong> ${item.harvest}</div>
+          <div class="pt-1 border-t" style="border-color:var(--border); color:var(--muted);"><strong>Process &amp; Brew:</strong> ${item.process}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderHermetic() {
+      const q = HERMETIC_QUOTES[state.quoteIdx % HERMETIC_QUOTES.length];
+      document.getElementById('topHermeticQuote').textContent = `"${q.quote}" — ${q.source}`;
+      document.getElementById('featuredHermeticQuote').textContent = `"${q.quote}"`;
+      document.getElementById('featuredHermeticSource').textContent = q.source;
+      document.getElementById('featuredHermeticTeaLink').textContent = q.teaLink;
+
+      document.getElementById('hermeticCardsGrid').innerHTML = HERMETIC_QUOTES.map((item, idx) => `
+        <div class="tea-card rounded-2xl p-4 space-y-2 cursor-pointer" data-qidx="${idx}">
+          <div class="font-hermetic text-sm font-bold leading-snug">"${item.quote}"</div>
+          <div class="text-[11px] mono" style="color:var(--accent-2);">${item.source}</div>
+          <p class="text-xs" style="color:var(--muted);">${item.teaLink}</p>
+        </div>
+      `).join('');
+      document.querySelectorAll('[data-qidx]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.quoteIdx = Number(el.dataset.qidx);
+          renderHermetic();
+        });
+      });
+    }
+
+    // =========================================================================
+    // EVENT WIRING
+    // =========================================================================
+    document.querySelectorAll('.nav-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.dataset.tab;
+        document.querySelectorAll('.nav-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`tab-${state.activeTab}`).classList.remove('hidden');
+      });
+    });
+
+    document.getElementById('themeSelect').addEventListener('change', (e) => {
+      document.documentElement.setAttribute('data-theme', e.target.value);
+    });
+
+    document.getElementById('btnAudioToggle').addEventListener('click', (e) => {
+      state.chimeEnabled = !state.chimeEnabled;
+      e.currentTarget.textContent = state.chimeEnabled ? '🔔 Chime: ON' : '🔕 Chime: OFF';
+      if (state.chimeEnabled) playSingingBowlChime();
+    });
+
+    document.getElementById('unitToggle').addEventListener('click', () => {
+      state.useFahrenheit = !state.useFahrenheit;
+      renderBrewView();
+    });
+
+    document.getElementById('brewStyleSelect').addEventListener('change', (e) => {
+      state.brewStyle = e.target.value;
+      state.infusionIdx = 0;
+      stopTimer();
+      syncTimerToInfusion();
+      renderBrewView();
+    });
+
+    document.getElementById('vesselVolInput').addEventListener('input', (e) => {
+      const v = Number(e.target.value);
+      if (v >= 50 && v <= 1000) { state.vesselMl = v; renderBrewView(); }
+    });
+
+    document.getElementById('btnTimerStart').addEventListener('click', () => {
+      if (state.timerRunning) {
+        stopTimer();
+        document.getElementById('timerStatusText').textContent = 'Paused';
+        return;
+      }
+      if (state.timerSec <= 0) syncTimerToInfusion();
+      state.timerRunning = true;
+      document.getElementById('timerStatusText').textContent = 'Steeping... breathe slowly';
+      updateTimerUI();
+      state.timerHandle = setInterval(() => {
+        state.timerSec = Math.max(0, state.timerSec - 1);
+        updateTimerUI();
+        if (state.timerSec <= 0) {
+          stopTimer();
+          playSingingBowlChime();
+          document.getElementById('timerStatusText').textContent = 'Pour now! Ready for next resteep.';
+          state.quoteIdx = (state.quoteIdx + 1) % HERMETIC_QUOTES.length;
+          renderHermetic();
+          emitBus('PROJECTTEA_STEEP_DONE', { cultivar: state.cultivarId, infusion: state.infusionIdx + 1 });
+        }
+      }, 1000);
+    });
+
+    document.getElementById('btnTimerReset').addEventListener('click', () => {
+      stopTimer();
+      syncTimerToInfusion();
+      document.getElementById('timerStatusText').textContent = 'Ready to steep';
+      updateTimerUI();
+    });
+
+    document.getElementById('btnNextInfusion').addEventListener('click', () => {
+      const steps = state.brewStyle === 'gongfu' ? getActiveCultivar().gongfuSteps : getActiveCultivar().westernSteps;
+      state.infusionIdx = (state.infusionIdx + 1) % steps.length;
+      stopTimer();
+      syncTimerToInfusion();
+      renderBrewView();
+    });
+
+    document.getElementById('btnPrevInfusion').addEventListener('click', () => {
+      const steps = state.brewStyle === 'gongfu' ? getActiveCultivar().gongfuSteps : getActiveCultivar().westernSteps;
+      state.infusionIdx = (state.infusionIdx - 1 + steps.length) % steps.length;
+      stopTimer();
+      syncTimerToInfusion();
+      renderBrewView();
+    });
+
+    document.getElementById('btnAdd10s').addEventListener('click', () => {
+      state.timerSec += 10;
+      state.timerTotalSec = Math.max(state.timerTotalSec, state.timerSec);
+      updateTimerUI();
+    });
+
+    document.getElementById('btnSynthesizeProtocol').addEventListener('click', renderProtocol);
+    document.getElementById('neuroGoalSelect').addEventListener('change', renderProtocol);
+    document.getElementById('caffeineSensSelect').addEventListener('change', renderProtocol);
+
+    document.getElementById('btnLoadProtoToTimer').addEventListener('click', () => {
+      const goal = document.getElementById('neuroGoalSelect').value;
+      const p = PROTOCOLS[goal] || PROTOCOLS.alpha_flow;
+      state.cultivarId = p.cultivarId;
+      state.infusionIdx = 0;
+      stopTimer();
+      syncTimerToInfusion();
+      renderBrewView();
+      document.querySelector('[data-tab="brew"]').click();
+    });
+
+    document.getElementById('btnSaveTasting').addEventListener('click', () => {
+      const nameInp = document.getElementById('tastingTeaName');
+      const notesInp = document.getElementById('tastingNotesInput');
+      const name = nameInp.value.trim() || `${getActiveCultivar().name} (Steep #${state.infusionIdx + 1})`;
+      state.journal.unshift({
+        name,
+        notes: notesInp.value.trim(),
+        vals: [...state.palateVals],
+        date: new Date().toLocaleDateString()
+      });
+      try { localStorage.setItem('projecttea_journal_v1', JSON.stringify(state.journal.slice(0, 30))); } catch (e) {}
+      nameInp.value = '';
+      notesInp.value = '';
+      renderJournal();
+    });
+
+    document.getElementById('btnClearJournal').addEventListener('click', () => {
+      state.journal = [];
+      try { localStorage.removeItem('projecttea_journal_v1'); } catch (e) {}
+      renderJournal();
+    });
+
+    document.querySelectorAll('.forage-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.forageCat = btn.dataset.forageCat;
+        document.querySelectorAll('.forage-filter').forEach(b => {
+          b.classList.remove('tea-btn-primary');
+          b.classList.add('tea-btn');
+        });
+        btn.classList.remove('tea-btn');
+        btn.classList.add('tea-btn-primary');
+        renderForageGrid();
+      });
+    });
+
+    document.getElementById('forageSearch').addEventListener('input', (e) => {
+      state.forageQuery = e.target.value;
+      renderForageGrid();
+    });
+
+    const cycleQuote = () => {
+      state.quoteIdx = (state.quoteIdx + 1) % HERMETIC_QUOTES.length;
+      renderHermetic();
+    };
+    document.getElementById('btnNextQuote').addEventListener('click', cycleQuote);
+    document.getElementById('btnDrawHermetic').addEventListener('click', cycleQuote);
+
+    // Boot
+    initCharts();
+    syncTimerToInfusion();
+    renderBrewView();
+    renderProtocol();
+    renderCompounds();
+    renderPalateLab();
+    renderForageGrid();
+    renderHermetic();
+  })();
+  </script>
+</body>
+</html>
